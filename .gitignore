@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Datasets, checkpoints, and experiment outputs
+data/
+output/
+outputs/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.npz
+
+# Upstream repositories cloned next to this package
+MaskDINO/
+detectron2/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

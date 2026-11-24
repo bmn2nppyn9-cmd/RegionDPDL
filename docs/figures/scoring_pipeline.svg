@@ -1,0 +1,186 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" aria-labelledby="figure-title figure-description" width="180mm" height="55.97381mm" viewBox="0 0 2444 760" version="1.1" role="img">
+  <title id="figure-title">BBv2: frozen evolution, prototype distance change, and reference scoring</title>
+  <desc id="figure-description">A region encoder produces z0. Four frozen, shared-weight bridge updates produce z1. Each state is compared with the same bank of known class prototypes. The change between their nearest-prototype distances is ranked against a known-reference empirical cumulative distribution to produce an unknownness score. All cluster positions and curve steps are illustrative, not measurements.</desc>
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#344455" />
+    </marker>
+    <marker id="arrow-before" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#527BA1" />
+    </marker>
+    <marker id="arrow-after" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#87729C" />
+    </marker>
+  </defs>
+  <rect width="2444" height="760" fill="white" id="white-background" />
+  <g id="bbv2-modules">
+    <g id="region-encoding">
+      <rect x="40" y="115" width="474" height="620" rx="23" fill="#F5F8FC" stroke="#9BAAB6" stroke-width="2.2" stroke-dasharray="10 9" id="region-encoding-boundary" />
+      <text x="277.0" y="175" font-size="42" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#344455" text-anchor="middle" data-role="label"><tspan x="277.0" dy="0">(a) Region Encoding</tspan></text>
+      <rect x="96" y="369" width="92" height="108" rx="7" fill="#D6E4F0" stroke="#9BAAB6" stroke-width="2.2" />
+      <rect x="92" y="375" width="92" height="108" rx="7" fill="#D6E4F0" stroke="#9BAAB6" stroke-width="2.2" />
+      <rect x="88" y="381" width="92" height="108" rx="7" fill="#D6E4F0" stroke="#9BAAB6" stroke-width="2.2" />
+      <rect x="99" y="393" width="13" height="12" rx="2" fill="#D6E4F0" stroke="#A5B1BC" stroke-width="2.2" />
+      <rect x="117" y="393" width="13" height="12" rx="2" fill="#E8DFF5" stroke="#A5B1BC" stroke-width="2.2" />
+      <rect x="135" y="393" width="13" height="12" rx="2" fill="#E2EFDA" stroke="#A5B1BC" stroke-width="2.2" />
+      <rect x="153" y="393" width="13" height="12" rx="2" fill="#FFF2CC" stroke="#A5B1BC" stroke-width="2.2" />
+      <rect x="99" y="410" width="13" height="12" rx="2" fill="#E8DFF5" stroke="#A5B1BC" stroke-width="2.2" />
+      <rect x="117" y="410" width="13" height="12" rx="2" fill="#E2EFDA" stroke="#A5B1BC" stroke-width="2.2" />
+      <rect x="135" y="410" width="13" height="12" rx="2" fill="#FFF2CC" stroke="#A5B1BC" stroke-width="2.2" />
+      <rect x="153" y="410" width="13" height="12" rx="2" fill="#D6E4F0" stroke="#A5B1BC" stroke-width="2.2" />
+      <rect x="99" y="427" width="13" height="12" rx="2" fill="#E2EFDA" stroke="#A5B1BC" stroke-width="2.2" />
+      <rect x="117" y="427" width="13" height="12" rx="2" fill="#FFF2CC" stroke="#A5B1BC" stroke-width="2.2" />
+      <rect x="135" y="427" width="13" height="12" rx="2" fill="#D6E4F0" stroke="#A5B1BC" stroke-width="2.2" />
+      <rect x="153" y="427" width="13" height="12" rx="2" fill="#E8DFF5" stroke="#A5B1BC" stroke-width="2.2" />
+      <rect x="99" y="444" width="13" height="12" rx="2" fill="#FFF2CC" stroke="#A5B1BC" stroke-width="2.2" />
+      <rect x="117" y="444" width="13" height="12" rx="2" fill="#D6E4F0" stroke="#A5B1BC" stroke-width="2.2" />
+      <rect x="135" y="444" width="13" height="12" rx="2" fill="#E8DFF5" stroke="#A5B1BC" stroke-width="2.2" />
+      <rect x="153" y="444" width="13" height="12" rx="2" fill="#E2EFDA" stroke="#A5B1BC" stroke-width="2.2" />
+      <rect x="99" y="461" width="13" height="12" rx="2" fill="#D6E4F0" stroke="#A5B1BC" stroke-width="2.2" />
+      <rect x="117" y="461" width="13" height="12" rx="2" fill="#E8DFF5" stroke="#A5B1BC" stroke-width="2.2" />
+      <rect x="135" y="461" width="13" height="12" rx="2" fill="#E2EFDA" stroke="#A5B1BC" stroke-width="2.2" />
+      <rect x="153" y="461" width="13" height="12" rx="2" fill="#FFF2CC" stroke="#A5B1BC" stroke-width="2.2" />
+      <text x="136" y="310" font-size="41" font-family="Arial, Helvetica, sans-serif" font-weight="400" fill="#344455" text-anchor="middle" data-role="label"><tspan x="136" dy="0">Region</tspan><tspan x="136" dy="45.92">features</tspan></text>
+      <rect x="221" y="386" width="165" height="98" rx="14" fill="white" stroke="#344455" stroke-width="2.2" id="region-encoder" data-role="module-body" />
+      <text x="303.5" y="448" font-size="41" font-family="Arial, Helvetica, sans-serif" font-weight="400" fill="#344455" text-anchor="middle" data-role="label"><tspan x="303.5" dy="0">Encoder</tspan></text>
+      <circle cx="469" cy="435" r="33" fill="white" stroke="#527BA1" stroke-width="2.8" id="source-embedding" />
+      <text x="469" y="449" font-size="41" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#527BA1" text-anchor="middle" data-role="label"><tspan x="469" dy="0">z0</tspan></text>
+      <polyline points="188.00,435.00 221.00,435.00" fill="none" stroke="#344455" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-ink)" id="features-to-encoder" data-role="connector" />
+      <polyline points="386.00,435.00 436.00,435.00" fill="none" stroke="#344455" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-ink)" id="encoder-to-source" data-role="connector" />
+    </g>
+    <g id="frozen-bridge">
+      <rect x="574" y="115" width="560" height="620" rx="23" fill="#FAF7FC" stroke="#9BAAB6" stroke-width="2.2" stroke-dasharray="10 9" id="frozen-bridge-boundary" />
+      <text x="854.0" y="175" font-size="42" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#344455" text-anchor="middle" data-role="label"><tspan x="854.0" dy="0">(b) Frozen Bridge</tspan></text>
+      <text x="854" y="245" font-size="41" font-family="Arial, Helvetica, sans-serif" font-weight="400" fill="#586C7B" text-anchor="middle" data-role="label"><tspan x="854" dy="0">Frozen · Deterministic</tspan></text>
+      <text x="811" y="350" font-size="41" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#344455" text-anchor="middle" data-role="label"><tspan x="811" dy="0">4-Step Evolution</tspan></text>
+      <g id="bridge-step-1">
+        <rect x="615" y="375" width="74" height="100" rx="10" fill="#F0EAF7" stroke="#ADA1BA" stroke-width="2.2" />
+        <rect x="609" y="385" width="74" height="100" rx="10" fill="#E8DFF5" stroke="#344455" stroke-width="2.2" id="update-1" data-role="module-body" />
+        <text x="646" y="449" font-size="41" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#344455" text-anchor="middle" data-role="label"><tspan x="646" dy="0">1</tspan></text>
+      </g>
+      <g id="bridge-step-2">
+        <rect x="725" y="375" width="74" height="100" rx="10" fill="#F0EAF7" stroke="#ADA1BA" stroke-width="2.2" />
+        <rect x="719" y="385" width="74" height="100" rx="10" fill="#E8DFF5" stroke="#344455" stroke-width="2.2" id="update-2" data-role="module-body" />
+        <text x="756" y="449" font-size="41" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#344455" text-anchor="middle" data-role="label"><tspan x="756" dy="0">2</tspan></text>
+      </g>
+      <g id="bridge-step-3">
+        <rect x="835" y="375" width="74" height="100" rx="10" fill="#F0EAF7" stroke="#ADA1BA" stroke-width="2.2" />
+        <rect x="829" y="385" width="74" height="100" rx="10" fill="#E8DFF5" stroke="#344455" stroke-width="2.2" id="update-3" data-role="module-body" />
+        <text x="866" y="449" font-size="41" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#344455" text-anchor="middle" data-role="label"><tspan x="866" dy="0">3</tspan></text>
+      </g>
+      <g id="bridge-step-4">
+        <rect x="945" y="375" width="74" height="100" rx="10" fill="#F0EAF7" stroke="#ADA1BA" stroke-width="2.2" />
+        <rect x="939" y="385" width="74" height="100" rx="10" fill="#E8DFF5" stroke="#344455" stroke-width="2.2" id="update-4" data-role="module-body" />
+        <text x="976" y="449" font-size="41" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#344455" text-anchor="middle" data-role="label"><tspan x="976" dy="0">4</tspan></text>
+      </g>
+      <polyline points="683.00,435.00 719.00,435.00" fill="none" stroke="#344455" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-ink)" id="update-link-1" data-role="connector" />
+      <polyline points="793.00,435.00 829.00,435.00" fill="none" stroke="#344455" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-ink)" id="update-link-2" data-role="connector" />
+      <polyline points="903.00,435.00 939.00,435.00" fill="none" stroke="#344455" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-ink)" id="update-link-3" data-role="connector" />
+      <polygon points="1079,399 1115,435 1079,471 1043,435" fill="white" stroke="#87729C" stroke-width="2.8" id="evolved-embedding" />
+      <text x="1079" y="449" font-size="41" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#87729C" text-anchor="middle" data-role="label"><tspan x="1079" dy="0">z1</tspan></text>
+      <polyline points="1013.00,435.00 1043.00,435.00" fill="none" stroke="#344455" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-ink)" id="last-update-to-endpoint" data-role="connector" />
+      <polyline points="609.00,526.00 609.00,540.00 1013.00,540.00 1013.00,526.00" fill="none" stroke="#344455" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="shared-weights-bracket" data-role="bracket" />
+      <text x="811" y="610" font-size="41" font-family="Arial, Helvetica, sans-serif" font-weight="400" fill="#586C7B" text-anchor="middle" data-role="label"><tspan x="811" dy="0">Shared weights</tspan></text>
+    </g>
+    <g id="prototype-comparison">
+      <rect x="1194" y="115" width="650" height="620" rx="23" fill="#F6FAF4" stroke="#9BAAB6" stroke-width="2.2" stroke-dasharray="10 9" id="prototype-comparison-boundary" />
+      <text x="1519.0" y="175" font-size="42" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#344455" text-anchor="middle" data-role="label"><tspan x="1519.0" dy="0">(c) Prototype Distance</tspan></text>
+      <text x="1604" y="250" font-size="41" font-family="Arial, Helvetica, sans-serif" font-weight="400" fill="#344455" text-anchor="middle" data-role="label"><tspan x="1604" dy="0">Known prototypes</tspan></text>
+      <g id="known-class-1">
+        <ellipse cx="1499" cy="330" rx="38" ry="30" fill="#7197B7" fill-opacity=".24" stroke="#7197B7" stroke-width="1.4" />
+        <circle cx="1478" cy="322" r="4" fill="#7197B7" stroke="#7197B7" stroke-width="1" />
+        <circle cx="1487" cy="345" r="4" fill="#7197B7" stroke="#7197B7" stroke-width="1" />
+        <circle cx="1510" cy="315" r="4" fill="#7197B7" stroke="#7197B7" stroke-width="1" />
+        <circle cx="1523" cy="332" r="4" fill="#7197B7" stroke="#7197B7" stroke-width="1" />
+        <circle cx="1513" cy="346" r="4" fill="#7197B7" stroke="#7197B7" stroke-width="1" />
+        <circle cx="1496" cy="313" r="4" fill="#7197B7" stroke="#7197B7" stroke-width="1" />
+        <rect x="1493.5" y="324.5" width="11" height="11" rx="1.5" fill="#7197B7" stroke="#344455" stroke-width="1.3" />
+      </g>
+      <g id="known-class-2">
+        <ellipse cx="1614" cy="330" rx="38" ry="30" fill="#A08EBB" fill-opacity=".24" stroke="#A08EBB" stroke-width="1.4" />
+        <circle cx="1593" cy="322" r="4" fill="#A08EBB" stroke="#A08EBB" stroke-width="1" />
+        <circle cx="1602" cy="345" r="4" fill="#A08EBB" stroke="#A08EBB" stroke-width="1" />
+        <circle cx="1625" cy="315" r="4" fill="#A08EBB" stroke="#A08EBB" stroke-width="1" />
+        <circle cx="1638" cy="332" r="4" fill="#A08EBB" stroke="#A08EBB" stroke-width="1" />
+        <circle cx="1628" cy="346" r="4" fill="#A08EBB" stroke="#A08EBB" stroke-width="1" />
+        <circle cx="1611" cy="313" r="4" fill="#A08EBB" stroke="#A08EBB" stroke-width="1" />
+        <rect x="1608.5" y="324.5" width="11" height="11" rx="1.5" fill="#A08EBB" stroke="#344455" stroke-width="1.3" />
+      </g>
+      <g id="known-class-3">
+        <ellipse cx="1729" cy="330" rx="38" ry="30" fill="#C2A56F" fill-opacity=".24" stroke="#C2A56F" stroke-width="1.4" />
+        <circle cx="1708" cy="322" r="4" fill="#C2A56F" stroke="#C2A56F" stroke-width="1" />
+        <circle cx="1717" cy="345" r="4" fill="#C2A56F" stroke="#C2A56F" stroke-width="1" />
+        <circle cx="1740" cy="315" r="4" fill="#C2A56F" stroke="#C2A56F" stroke-width="1" />
+        <circle cx="1753" cy="332" r="4" fill="#C2A56F" stroke="#C2A56F" stroke-width="1" />
+        <circle cx="1743" cy="346" r="4" fill="#C2A56F" stroke="#C2A56F" stroke-width="1" />
+        <circle cx="1726" cy="313" r="4" fill="#C2A56F" stroke="#C2A56F" stroke-width="1" />
+        <rect x="1723.5" y="324.5" width="11" height="11" rx="1.5" fill="#C2A56F" stroke="#344455" stroke-width="1.3" />
+      </g>
+      <g id="known-class-4">
+        <ellipse cx="1499" cy="585" rx="38" ry="30" fill="#81A891" fill-opacity=".24" stroke="#81A891" stroke-width="1.4" />
+        <circle cx="1478" cy="577" r="4" fill="#81A891" stroke="#81A891" stroke-width="1" />
+        <circle cx="1487" cy="600" r="4" fill="#81A891" stroke="#81A891" stroke-width="1" />
+        <circle cx="1510" cy="570" r="4" fill="#81A891" stroke="#81A891" stroke-width="1" />
+        <circle cx="1523" cy="587" r="4" fill="#81A891" stroke="#81A891" stroke-width="1" />
+        <circle cx="1513" cy="601" r="4" fill="#81A891" stroke="#81A891" stroke-width="1" />
+        <circle cx="1496" cy="568" r="4" fill="#81A891" stroke="#81A891" stroke-width="1" />
+        <rect x="1493.5" y="579.5" width="11" height="11" rx="1.5" fill="#81A891" stroke="#344455" stroke-width="1.3" />
+      </g>
+      <g id="known-class-5">
+        <ellipse cx="1614" cy="585" rx="38" ry="30" fill="#7CA7AE" fill-opacity=".24" stroke="#7CA7AE" stroke-width="1.4" />
+        <circle cx="1593" cy="577" r="4" fill="#7CA7AE" stroke="#7CA7AE" stroke-width="1" />
+        <circle cx="1602" cy="600" r="4" fill="#7CA7AE" stroke="#7CA7AE" stroke-width="1" />
+        <circle cx="1625" cy="570" r="4" fill="#7CA7AE" stroke="#7CA7AE" stroke-width="1" />
+        <circle cx="1638" cy="587" r="4" fill="#7CA7AE" stroke="#7CA7AE" stroke-width="1" />
+        <circle cx="1628" cy="601" r="4" fill="#7CA7AE" stroke="#7CA7AE" stroke-width="1" />
+        <circle cx="1611" cy="568" r="4" fill="#7CA7AE" stroke="#7CA7AE" stroke-width="1" />
+        <rect x="1608.5" y="579.5" width="11" height="11" rx="1.5" fill="#7CA7AE" stroke="#344455" stroke-width="1.3" />
+      </g>
+      <circle cx="1274" cy="355" r="33" fill="white" stroke="#527BA1" stroke-width="2.8" id="prototype-source-query" />
+      <text x="1274" y="369" font-size="41" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#527BA1" text-anchor="middle" data-role="label"><tspan x="1274" dy="0">z0</tspan></text>
+      <polygon points="1344,544 1380,580 1344,616 1308,580" fill="white" stroke="#87729C" stroke-width="2.8" id="prototype-endpoint-query" />
+      <text x="1344" y="594" font-size="41" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#87729C" text-anchor="middle" data-role="label"><tspan x="1344" dy="0">z1</tspan></text>
+      <polyline points="1306.80,351.36 1490.06,330.99" fill="none" stroke="#527BA1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 7" id="before-nearest-prototype-distance" data-role="distance" />
+      <circle cx="1398.4266048160835" cy="341.1748216871018" r="4" fill="#527BA1" stroke="#527BA1" stroke-width="0" id="before-distance-tap" />
+      <polyline points="1379.98,581.16 1490.00,584.71" fill="none" stroke="#87729C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 7" id="after-nearest-prototype-distance" data-role="distance" />
+      <circle cx="1434.992981543586" cy="582.9352574691479" r="4" fill="#87729C" stroke="#87729C" stroke-width="0" id="after-distance-tap" />
+      <g id="distance-change-readout">
+        <rect x="1624" y="395" width="190" height="120" rx="14" fill="#FFF2CC" stroke="#344455" stroke-width="2.2" id="distance-shift-body" data-role="module-body" />
+        <text x="1719" y="440" font-size="41" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#344455" text-anchor="middle" data-role="label"><tspan x="1719" dy="0">Distance</tspan><tspan x="1719" dy="45.92">Shift</tspan></text>
+        <polyline points="1398.43,341.17 1398.43,425.00 1624.00,425.00" fill="none" stroke="#527BA1" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-before)" id="before-distance-to-shift" data-role="connector" />
+        <polyline points="1434.99,582.94 1434.99,485.00 1624.00,485.00" fill="none" stroke="#87729C" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-after)" id="after-distance-to-shift" data-role="connector" />
+        <text x="1504" y="405" font-size="41" font-family="Arial, Helvetica, sans-serif" font-weight="400" fill="#527BA1" text-anchor="middle" data-role="label"><tspan x="1504" dy="0">Before</tspan></text>
+        <text x="1504" y="535" font-size="41" font-family="Arial, Helvetica, sans-serif" font-weight="400" fill="#87729C" text-anchor="middle" data-role="label"><tspan x="1504" dy="0">After</tspan></text>
+      </g>
+    </g>
+    <g id="reference-scoring">
+      <rect x="1904" y="115" width="500" height="620" rx="23" fill="#FDFAF2" stroke="#9BAAB6" stroke-width="2.2" stroke-dasharray="10 9" id="reference-scoring-boundary" />
+      <text x="2154.0" y="175" font-size="42" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#344455" text-anchor="middle" data-role="label"><tspan x="2154.0" dy="0">(d) Reference Scoring</tspan></text>
+      <g id="known-reference-ecdf">
+        <text x="2154" y="250" font-size="41" font-family="Arial, Helvetica, sans-serif" font-weight="400" fill="#344455" text-anchor="middle" data-role="label"><tspan x="2154" dy="0">Known-reference</tspan><tspan x="2154" dy="45.92">ECDF</tspan></text>
+        <polyline points="1984.00,525.00 1984.00,340.00" fill="none" stroke="#344455" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-ink)" id="rank-axis" data-role="axis" />
+        <polyline points="1984.00,525.00 2344.00,525.00" fill="none" stroke="#344455" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-ink)" id="shift-axis" data-role="axis" />
+        <text x="1994" y="320" font-size="41" font-family="Arial, Helvetica, sans-serif" font-weight="400" fill="#344455" text-anchor="middle" data-role="label"><tspan x="1994" dy="0">Rank</tspan></text>
+        <text x="2304" y="570" font-size="41" font-family="Arial, Helvetica, sans-serif" font-weight="400" fill="#344455" text-anchor="middle" data-role="label"><tspan x="2304" dy="0">Shift</tspan></text>
+        <polyline points="1984.00,525.00 2019.00,525.00 2019.00,505.00 2054.00,505.00 2054.00,480.00 2089.00,480.00 2089.00,450.00 2124.00,450.00 2124.00,415.00 2179.00,415.00 2179.00,385.00 2229.00,385.00 2229.00,360.00 2274.00,360.00 2274.00,340.00 2329.00,340.00" fill="none" stroke="#527BA1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" id="ecdf-staircase" data-role="plot" />
+        <polyline points="2154.00,525.00 2154.00,415.00 1984.00,415.00" fill="none" stroke="#87729C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" id="ecdf-projection-guides" data-role="plot-guide" />
+        <circle cx="2154" cy="415" r="8" fill="white" stroke="#87729C" stroke-width="3" id="ecdf-mapped-point" />
+      </g>
+      <g id="unknownness-score">
+        <rect x="1949" y="610" width="410" height="110" rx="14" fill="#FFF2CC" stroke="#344455" stroke-width="2.2" id="unknownness-card" data-role="module-body" />
+        <text x="2104" y="653" font-size="41" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#344455" text-anchor="middle" data-role="label"><tspan x="2104" dy="0">Unknownness</tspan><tspan x="2104" dy="45.92">Score</tspan></text>
+        <rect x="2259" y="630" width="76" height="70" rx="12" fill="#F6E7BF" stroke="#9F916F" stroke-width="2.2" />
+        <text x="2297" y="680" font-size="45" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#344455" text-anchor="middle" data-role="label"><tspan x="2297" dy="0">B</tspan></text>
+      </g>
+      <polyline points="2154.00,415.00 2369.00,415.00 2369.00,590.00 2154.00,590.00 2154.00,610.00" fill="none" stroke="#87729C" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-after)" id="mapped-rank-to-score" data-role="connector" />
+      <circle cx="2154" cy="415" r="8" fill="white" stroke="#87729C" stroke-width="3" />
+    </g>
+  </g>
+  <g id="between-module-flow">
+    <polyline points="502.00,435.00 609.00,435.00" fill="none" stroke="#344455" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-ink)" id="initial-embedding-to-bridge" data-role="connector" />
+    <polyline points="469.00,402.00 469.00,280.00 1274.00,280.00 1274.00,322.00" fill="none" stroke="#527BA1" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-before)" id="source-embedding-bypass" data-role="connector" />
+    <polyline points="1115.00,435.00 1164.00,435.00 1164.00,580.00 1308.00,580.00" fill="none" stroke="#87729C" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-after)" id="evolved-embedding-to-prototypes" data-role="connector" />
+    <polyline points="1814.00,455.00 1884.00,455.00 1884.00,565.00 2154.00,565.00 2154.00,525.00" fill="none" stroke="#344455" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-ink)" id="distance-shift-to-ecdf" data-role="connector" />
+  </g>
+</svg>

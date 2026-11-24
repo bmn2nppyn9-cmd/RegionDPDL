@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the accompanying paper."
+title: "RegionDPDL: Pseudo-Defect Rejection and Unknownness Modeling in Weld Radiographs"
+abstract: >-
+  RegionDPDL scores every candidate produced by a frozen MaskDINO detector and
+  decides separately whether the candidate is a defect and whether it belongs to
+  an unknown class. Candidate masks and their surrounding rings are pooled into
+  region descriptors, a stochastic bridge transports them towards learned normal
+  and known-class prototype distributions, and the change in known-class
+  prototype compatibility defines the unknownness score.
+authors:
+  - family-names: Gu
+    given-names: Gaotong
+type: software
+license: MIT
+version: 1.0.0
+date-released: 2026-11-24

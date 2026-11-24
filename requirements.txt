@@ -1,0 +1,4 @@
+# Core runtime for the RegionDPDL scoring model and all CPU-side evaluation.
+torch>=2.0
+numpy>=1.24
+Pillow>=9.1

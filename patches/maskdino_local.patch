@@ -1,0 +1,155 @@
+diff --git a/maskdino/data/dataset_mappers/coco_instance_new_baseline_dataset_mapper.py b/maskdino/data/dataset_mappers/coco_instance_new_baseline_dataset_mapper.py
+index 9d67be9..fade999 100644
+--- a/maskdino/data/dataset_mappers/coco_instance_new_baseline_dataset_mapper.py
++++ b/maskdino/data/dataset_mappers/coco_instance_new_baseline_dataset_mapper.py
+@@ -161,6 +161,13 @@ class COCOInstanceNewBaselineDatasetMapper:
+                 anno.pop("keypoints", None)
+ 
+             # USER: Implement additional transformations if you have other types of data
++            source_gt_ids = None
++            if dataset_dict.get("_preserve_gt_ids", False):
++                source_gt_ids = [
++                    int(obj["gt_source_id"])
++                    for obj in dataset_dict["annotations"]
++                    if obj.get("iscrowd", 0) == 0
++                ]
+             annos = [
+                 utils.transform_instance_annotations(obj, transforms, image_shape)
+                 for obj in dataset_dict.pop("annotations")
+@@ -169,6 +176,9 @@ class COCOInstanceNewBaselineDatasetMapper:
+             # NOTE: does not support BitMask due to augmentation
+             # Current BitMask cannot handle empty objects
+             instances = utils.annotations_to_instances(annos, image_shape)
++            # A tensor field survives filter_empty_instances with the same indices.
++            if source_gt_ids is not None:
++                instances.gt_source_ids = torch.tensor(source_gt_ids, dtype=torch.int64)
+             # After transforms such as cropping are applied, the bounding box may no longer
+             # tightly bound the object. As an example, imagine a triangle object
+             # [(0,0), (2,0), (0,2)] cropped by a box [(1,0),(2,2)] (XYXY format). The tight
+diff --git a/maskdino/modeling/pixel_decoder/ops/functions/ms_deform_attn_func.py b/maskdino/modeling/pixel_decoder/ops/functions/ms_deform_attn_func.py
+index c17aca4..e9f4291 100644
+--- a/maskdino/modeling/pixel_decoder/ops/functions/ms_deform_attn_func.py
++++ b/maskdino/modeling/pixel_decoder/ops/functions/ms_deform_attn_func.py
+@@ -44,7 +44,7 @@ class MSDeformAttnFunction(Function):
+         value, value_spatial_shapes, value_level_start_index, sampling_locations, attention_weights = ctx.saved_tensors
+         grad_value, grad_sampling_loc, grad_attn_weight = \
+             MSDA.ms_deform_attn_backward(
+-                value, value_spatial_shapes, value_level_start_index, sampling_locations, attention_weights, grad_output, ctx.im2col_step)
++                value, value_spatial_shapes, value_level_start_index, sampling_locations, attention_weights, grad_output.contiguous(), ctx.im2col_step)
+ 
+         return grad_value, None, None, grad_sampling_loc, grad_attn_weight, None
+ 
+diff --git a/maskdino/modeling/pixel_decoder/ops/src/cuda/ms_deform_attn_cuda.cu b/maskdino/modeling/pixel_decoder/ops/src/cuda/ms_deform_attn_cuda.cu
+index 0c465da..af0afe3 100644
+--- a/maskdino/modeling/pixel_decoder/ops/src/cuda/ms_deform_attn_cuda.cu
++++ b/maskdino/modeling/pixel_decoder/ops/src/cuda/ms_deform_attn_cuda.cu
+@@ -36,11 +36,11 @@ at::Tensor ms_deform_attn_cuda_forward(
+     AT_ASSERTM(sampling_loc.is_contiguous(), "sampling_loc tensor has to be contiguous");
+     AT_ASSERTM(attn_weight.is_contiguous(), "attn_weight tensor has to be contiguous");
+ 
+-    AT_ASSERTM(value.type().is_cuda(), "value must be a CUDA tensor");
+-    AT_ASSERTM(spatial_shapes.type().is_cuda(), "spatial_shapes must be a CUDA tensor");
+-    AT_ASSERTM(level_start_index.type().is_cuda(), "level_start_index must be a CUDA tensor");
+-    AT_ASSERTM(sampling_loc.type().is_cuda(), "sampling_loc must be a CUDA tensor");
+-    AT_ASSERTM(attn_weight.type().is_cuda(), "attn_weight must be a CUDA tensor");
++    AT_ASSERTM(value.is_cuda(), "value must be a CUDA tensor");
++    AT_ASSERTM(spatial_shapes.is_cuda(), "spatial_shapes must be a CUDA tensor");
++    AT_ASSERTM(level_start_index.is_cuda(), "level_start_index must be a CUDA tensor");
++    AT_ASSERTM(sampling_loc.is_cuda(), "sampling_loc must be a CUDA tensor");
++    AT_ASSERTM(attn_weight.is_cuda(), "attn_weight must be a CUDA tensor");
+ 
+     const int batch = value.size(0);
+     const int spatial_size = value.size(1);
+@@ -66,15 +66,15 @@ at::Tensor ms_deform_attn_cuda_forward(
+     for (int n = 0; n < batch/im2col_step_; ++n)
+     {
+         auto columns = output_n.select(0, n);
+-        AT_DISPATCH_FLOATING_TYPES(value.type(), "ms_deform_attn_forward_cuda", ([&] {
++        AT_DISPATCH_FLOATING_TYPES(value.scalar_type(), "ms_deform_attn_forward_cuda", ([&] {
+             ms_deformable_im2col_cuda(at::cuda::getCurrentCUDAStream(),
+-                value.data<scalar_t>() + n * im2col_step_ * per_value_size,
+-                spatial_shapes.data<int64_t>(),
+-                level_start_index.data<int64_t>(),
+-                sampling_loc.data<scalar_t>() + n * im2col_step_ * per_sample_loc_size,
+-                attn_weight.data<scalar_t>() + n * im2col_step_ * per_attn_weight_size,
++                value.data_ptr<scalar_t>() + n * im2col_step_ * per_value_size,
++                spatial_shapes.data_ptr<int64_t>(),
++                level_start_index.data_ptr<int64_t>(),
++                sampling_loc.data_ptr<scalar_t>() + n * im2col_step_ * per_sample_loc_size,
++                attn_weight.data_ptr<scalar_t>() + n * im2col_step_ * per_attn_weight_size,
+                 batch_n, spatial_size, num_heads, channels, num_levels, num_query, num_point,
+-                columns.data<scalar_t>());
++                columns.data_ptr<scalar_t>());
+ 
+         }));
+     }
+@@ -102,12 +102,12 @@ std::vector<at::Tensor> ms_deform_attn_cuda_backward(
+     AT_ASSERTM(attn_weight.is_contiguous(), "attn_weight tensor has to be contiguous");
+     AT_ASSERTM(grad_output.is_contiguous(), "grad_output tensor has to be contiguous");
+ 
+-    AT_ASSERTM(value.type().is_cuda(), "value must be a CUDA tensor");
+-    AT_ASSERTM(spatial_shapes.type().is_cuda(), "spatial_shapes must be a CUDA tensor");
+-    AT_ASSERTM(level_start_index.type().is_cuda(), "level_start_index must be a CUDA tensor");
+-    AT_ASSERTM(sampling_loc.type().is_cuda(), "sampling_loc must be a CUDA tensor");
+-    AT_ASSERTM(attn_weight.type().is_cuda(), "attn_weight must be a CUDA tensor");
+-    AT_ASSERTM(grad_output.type().is_cuda(), "grad_output must be a CUDA tensor");
++    AT_ASSERTM(value.is_cuda(), "value must be a CUDA tensor");
++    AT_ASSERTM(spatial_shapes.is_cuda(), "spatial_shapes must be a CUDA tensor");
++    AT_ASSERTM(level_start_index.is_cuda(), "level_start_index must be a CUDA tensor");
++    AT_ASSERTM(sampling_loc.is_cuda(), "sampling_loc must be a CUDA tensor");
++    AT_ASSERTM(attn_weight.is_cuda(), "attn_weight must be a CUDA tensor");
++    AT_ASSERTM(grad_output.is_cuda(), "grad_output must be a CUDA tensor");
+ 
+     const int batch = value.size(0);
+     const int spatial_size = value.size(1);
+@@ -136,18 +136,18 @@ std::vector<at::Tensor> ms_deform_attn_cuda_backward(
+     for (int n = 0; n < batch/im2col_step_; ++n)
+     {
+         auto grad_output_g = grad_output_n.select(0, n);
+-        AT_DISPATCH_FLOATING_TYPES(value.type(), "ms_deform_attn_backward_cuda", ([&] {
++        AT_DISPATCH_FLOATING_TYPES(value.scalar_type(), "ms_deform_attn_backward_cuda", ([&] {
+             ms_deformable_col2im_cuda(at::cuda::getCurrentCUDAStream(),
+-                                    grad_output_g.data<scalar_t>(),
+-                                    value.data<scalar_t>() + n * im2col_step_ * per_value_size,
+-                                    spatial_shapes.data<int64_t>(),
+-                                    level_start_index.data<int64_t>(),
+-                                    sampling_loc.data<scalar_t>() + n * im2col_step_ * per_sample_loc_size,
+-                                    attn_weight.data<scalar_t>() + n * im2col_step_ * per_attn_weight_size,
++                                    grad_output_g.data_ptr<scalar_t>(),
++                                    value.data_ptr<scalar_t>() + n * im2col_step_ * per_value_size,
++                                    spatial_shapes.data_ptr<int64_t>(),
++                                    level_start_index.data_ptr<int64_t>(),
++                                    sampling_loc.data_ptr<scalar_t>() + n * im2col_step_ * per_sample_loc_size,
++                                    attn_weight.data_ptr<scalar_t>() + n * im2col_step_ * per_attn_weight_size,
+                                     batch_n, spatial_size, num_heads, channels, num_levels, num_query, num_point,
+-                                    grad_value.data<scalar_t>() +  n * im2col_step_ * per_value_size,
+-                                    grad_sampling_loc.data<scalar_t>() + n * im2col_step_ * per_sample_loc_size,
+-                                    grad_attn_weight.data<scalar_t>() + n * im2col_step_ * per_attn_weight_size);
++                                    grad_value.data_ptr<scalar_t>() +  n * im2col_step_ * per_value_size,
++                                    grad_sampling_loc.data_ptr<scalar_t>() + n * im2col_step_ * per_sample_loc_size,
++                                    grad_attn_weight.data_ptr<scalar_t>() + n * im2col_step_ * per_attn_weight_size);
+ 
+         }));
+     }
+diff --git a/maskdino/modeling/pixel_decoder/ops/src/ms_deform_attn.h b/maskdino/modeling/pixel_decoder/ops/src/ms_deform_attn.h
+index 2f80a1b..a9af6f1 100644
+--- a/maskdino/modeling/pixel_decoder/ops/src/ms_deform_attn.h
++++ b/maskdino/modeling/pixel_decoder/ops/src/ms_deform_attn.h
+@@ -31,7 +31,7 @@ ms_deform_attn_forward(
+     const at::Tensor &attn_weight,
+     const int im2col_step)
+ {
+-    if (value.type().is_cuda())
++    if (value.is_cuda())
+     {
+ #ifdef WITH_CUDA
+         return ms_deform_attn_cuda_forward(
+@@ -53,7 +53,7 @@ ms_deform_attn_backward(
+     const at::Tensor &grad_output,
+     const int im2col_step)
+ {
+-    if (value.type().is_cuda())
++    if (value.is_cuda())
+     {
+ #ifdef WITH_CUDA
+         return ms_deform_attn_cuda_backward(
