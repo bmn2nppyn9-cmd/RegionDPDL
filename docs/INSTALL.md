@@ -28,7 +28,7 @@ cd RegionDPDL
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 pip install -e .
-pytest -q            # 126 tests, CPU only, ~1 minute
+pytest -q            # 143 tests, CPU only, ~1 minute
 ```
 
 `data/OpenSet5` is only needed for the evaluation scripts that read annotations;

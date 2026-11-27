@@ -4,7 +4,7 @@ Reference implementation of **Pseudo-Defect Rejection and Unknownness Modeling
 in Weld Radiographs**: region-level, open-set scoring of every candidate produced
 by a frozen MaskDINO instance segmenter.
 
-[![tests](https://img.shields.io/badge/tests-126%20passed-brightgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-143%20passed-brightgreen)](#tests)
 ![python](https://img.shields.io/badge/python-3.10-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
@@ -25,17 +25,24 @@ trained bridge-free embedding and 85.84 % for standard MSP. AUROC rises from
 69.92 % to 83.71 %. On the development set the validity gate rejects 74.24 % of
 background candidates while retaining 96.76 % of known defects.
 
-## Why this repository exists
+## What can be reproduced
 
-The code is released so that the protocol in the paper can be re-run end to end:
+The method, the split, and the evaluation protocol are complete in this
+repository. Exact agreement of every table additionally needs the detector and
+scoring checkpoints, which are not distributed (see *Reproduction scope* below).
 
 * every candidate is scored **before** the detector's top-k filtering, so low
   confidence unknown defects are not silently removed;
-* splits are made over **source radiographs**, never over tiles;
+* splits are made over **source radiographs**, never over tiles, and the
+  development/final partition ships as a parent list (`configs/ood_split.json`),
+  because it is historical rather than seeded;
 * instance-level results keep unmatched ground truth (scored 1), so candidate
   coverage cannot be hidden behind a ranking metric;
-* thresholds are calibrated on known-class data only, with leave-one-class-out
-  pseudo-unknowns standing in for real unknown defects.
+* thresholds and empirical-CDF references are calibrated on known-class data
+  only, with leave-one-class-out pseudo-unknowns standing in for real unknown
+  defects;
+* confidence intervals and paired differences use a parent-image cluster
+  bootstrap (`scripts/analyze_paired_bootstrap.py`).
 
 ## Repository layout
 
@@ -59,7 +66,8 @@ mask_dpdl/                 library: pooling, prototypes, bridge, gates, metrics
   reproducibility.py       hashing and provenance records
 
 scripts/                   one executable per pipeline stage
-tests/                     126 CPU tests (synthetic caches, no dataset needed)
+configs/                   published development/final parent split
+tests/                     143 CPU tests (synthetic caches, no dataset needed)
 docs/                      method, data, reproduction, installation notes
 patches/                   MaskDINO patch: source-GT ids + MSDeformAttn compatibility
 ```
@@ -73,6 +81,10 @@ pip install -r requirements.txt && pip install -e .
 python scripts/prepare_open_set.py --raw-images data/SWRD/images --raw-labels data/SWRD/json \
   --crop-images data/SWRD/crop_images --crop-labels data/SWRD/crop_jsons --output data/OpenSet5
 
+# 1b. development / final split of the open-set parents
+python scripts/prepare_ood_holdout.py --data-root data/OpenSet5 --check
+python scripts/prepare_ood_holdout.py --data-root data/OpenSet5
+
 # 2. frozen-detector candidate cache (all 300 queries per tile)
 python scripts/cache_region_features.py --config output/OpenSet5_R50/config.yaml \
   --weights output/OpenSet5_R50/model_final.pth --data-root data/OpenSet5 \
@@ -84,6 +96,11 @@ python scripts/train_region_dpdl.py --cache output/cache_train --output output/r
 # 4. BBv2 unknownness score with training-only empirical-CDF references
 python scripts/score_bridge_v2.py fit --region-model output/region_dpdl/region_dpdl.pt \
   --reference-cache output/cache_train --cache output/cache_dev --output output/bbv2_dev
+
+# 5. 95% intervals and paired differences over source radiographs
+python scripts/analyze_paired_bootstrap.py --cache output/bbv2_dev/scores.pt \
+  --method BBv2=b_delta --method endpoint=b_endpoint --method MSP=msp \
+  --compare BBv2:endpoint --output output/bootstrap
 ```
 
 ### Data
@@ -106,25 +123,38 @@ bounded residual, baselines, instance evaluation) is in
 | --- | --- |
 | all scoring modules, gates, baselines, and evaluation protocols | dataset tiles and raw radiographs |
 | detector fine-tuning and candidate-caching scripts | trained MaskDINO / RegionDPDL checkpoints |
-| synthetic-cache unit tests | manuscript sources, figures of the paper |
-| installation and reproduction docs | one-off plotting and reporting scripts |
+| synthetic-cache unit tests | manuscript sources and paper figures |
+| installation and reproduction docs | one-off plotting scripts used for the figures |
 
-The last row is deliberate: figures and reports were produced from local
-experiment dumps whose producers are not part of this release, so shipping those
-scripts would only suggest reproducibility that is not there. Every number in
-the paper is produced by the stages documented in
+The plotting scripts are omitted because they consumed local experiment dumps;
+every number they drew, however, comes from the stages in
 [docs/REPRODUCE.md](docs/REPRODUCE.md).
+
+## Reproduction scope
+
+| level | requirements | status |
+| --- | --- | --- |
+| method and protocol | this repository, CPU only | complete and tested |
+| tables, from scratch | SWRD data, GPU, MaskDINO fine-tuning | every stage is provided; single-seed values will differ in the last decimals |
+| tables, exactly | the paper's detector and scoring checkpoints | **not released**; the stages that consume them are identical |
+
+Checkpoints are the only missing artifact for bit-level agreement. Without
+them a reproducer retrains the detector (10k iterations, then 20k) and the
+scoring models, so differences of a few tenths of a point are expected. Every
+quantity that must be *fixed* to compare fairly — the parent split, the
+empirical-CDF references, the calibrated thresholds — is serialized by the
+scripts rather than recomputed at evaluation time.
 
 ## Tests
 
 ```bash
-pytest -q        # 126 passed, CPU only, ~50 s
+pytest -q        # 143 passed, CPU only, ~1 min
 ```
 
 The suite builds synthetic candidate caches, trains a tiny RegionDPDL, fits BBv2,
 trains the validity gate, calibrates the conformal gate, runs the residual
 pipeline, and checks the evaluation protocols and resume paths. No dataset and no
-GPU is required. Detectron2 is optional: without it, 124 tests pass and the two
+GPU is required. Detectron2 is optional: without it, 141 tests pass and the two
 COCO-registration checks are skipped.
 
 ## Citation

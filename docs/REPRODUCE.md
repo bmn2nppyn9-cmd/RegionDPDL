@@ -1,8 +1,9 @@
 # Reproducing the paper
 
-The pipeline has six stages. Every stage writes a self-describing artifact
-directory (JSON provenance + hashes), and every stage is a separate executable
-with `--help`. Commands below assume the repository root as working directory
+Every stage is a separate executable with `--help` and writes a self-describing
+artifact directory (JSON provenance + hashes). The stages are numbered 0–7 below;
+stage 0b (the development/final parent split) and the bootstrap of stage 7 are
+what make the reported tables checkable. Commands below assume the repository root as working directory
 and `data/OpenSet5` prepared by `scripts/prepare_open_set.py`.
 
 ```
@@ -35,10 +36,22 @@ python scripts/prepare_open_set.py \
 python scripts/prepare_open_set.py ... --audit-only   # counts only, no tiles written
 ```
 
-Outputs `train/ train_crop/ val/ id_test/ ood_dev/ ood_final/` with
-`instances.json` (known classes only) and `unknown_instances.json` (open-set
-split only), plus `source_split.csv` and `openset5_manifest.json`. See
-[docs/DATA.md](DATA.md) for the split rules.
+Outputs `train/ train_crop/ val/ id_test/ ood_test/` with `instances.json`
+(known classes only) and, for the open-set split, `unknown_instances.json`, plus
+`source_split.csv` and `openset5_manifest.json`. See [docs/DATA.md](DATA.md) for
+the tiling and split rules.
+
+## 0b. Development / final split
+
+```bash
+python scripts/prepare_ood_holdout.py --data-root data/OpenSet5 --check   # counts only
+python scripts/prepare_ood_holdout.py --data-root data/OpenSet5
+```
+
+`configs/ood_split.json` lists the 48 development parents. On the OpenSet5
+data the four written files are byte-identical to the ones used in the paper
+(48 parents / 378 tiles / 341 known / 173 unknown for development, 352 / 2,818 /
+3,839 / 1,369 for the final set).
 
 ## 1. Detector
 
@@ -173,6 +186,18 @@ python scripts/run_validity_feature_ablation.py \
 
 ## 6. Bounded residual
 
+The trainer evaluates a held-out parent group on **all** candidates, so it reads
+one per-image dump per fold instead of a filtered score file. Rebuild those dumps
+from each fold's score cache (a reshaping job, scores are copied not recomputed):
+
+```bash
+python scripts/build_validation_dumps.py \
+  --scores output/fold_0/scores/scores.pt --data-root data/OpenSet5_LOCO/fold_0 \
+  --output output/folds/full_fold_0
+```
+
+Then run the trainer:
+
 ```bash
 python scripts/train_residual_utility_v2.py \
   --fold-root output/folds --legacy-gate output/utility_locked/gate.pt \
@@ -190,12 +215,28 @@ parents and writes `residual_gate_v2.pt` plus `threshold_lock.json`.
 
 ## 7. Evaluation
 
-Candidate-level metrics and paired parent-image bootstrap intervals:
+Candidate-level metrics:
 
 ```bash
 python scripts/evaluate_region_dpdl.py --model output/region_dpdl/region_dpdl.pt \
   --cache output/cache_ood_final --output output/eval_region --mode ood
 ```
+
+95% intervals and paired differences (Tables II and III). The sampling unit is
+the source radiograph; every method is recomputed on the same parent
+multiplicities, so differences stay paired:
+
+```bash
+python scripts/analyze_paired_bootstrap.py \
+  --cache output/bbv2_final/scores.pt \
+  --method BBv2=b_delta --method endpoint=b_endpoint --method MSP=msp \
+  --compare BBv2:endpoint --resamples 5000 --seed 20261115 \
+  --output output/bootstrap_final
+```
+
+When the table comes from several evaluators, build one `table.npz` with
+`parent`, `parent_names`, `unknown` and one float column per method, then pass
+`--table table.npz` instead of `--cache`.
 
 Instance level, including candidate coverage and unmatched ground truth:
 
@@ -240,9 +281,11 @@ into the same table when all of them were produced for the same population.
 
 | paper artifact | produced by |
 | --- | --- |
-| Table I (splits) | `prepare_open_set.py` manifest, `--audit-only` |
+| Table I (splits) | `prepare_open_set.py --audit-only`, `prepare_ood_holdout.py --check`, `configs/ood_split.json` |
 | Table II (candidate AUROC / AUPR-Out / FPR95) | `score_bridge_v2.py` + `evaluate_strong_baselines.py` + `evaluate_capacity_vim.py` |
-| Table III (paired differences) | `mask_dpdl/metrics.py` on stored per-candidate scores |
+| Table II confidence intervals | `analyze_paired_bootstrap.py` (parent-cluster percentile bootstrap) |
+| Table III (paired differences) | `analyze_paired_bootstrap.py --compare` |
+| Table III residual gains | `train_residual_utility_v2.py` + `analyze_paired_bootstrap.py` on `b_delta` and `S` |
 | Table IV (score components) | `train_region_dpdl.py` (endpoint / `--bridge-mode none`) + `score_bridge_v2.py --mode` |
 | Table V (three-way decisions) | `train_vccg_gate.py` / `fit_vccg_conformal.py` / `train_utility_gate.py` + `evaluate_utility_gate.py` |
 | Table VI (validity features) | `run_validity_feature_ablation.py` |
@@ -252,7 +295,7 @@ into the same table when all of them were produced for the same population.
 ## Determinism
 
 Seeds are fixed per stage (region model 20261102, gate 20261102, residual
-20261117, posthoc fit 20261107). `score_bridge_v2.py`,
+20261117, posthoc fit 20261107, bootstrap 20261115). `score_bridge_v2.py`,
 `train_residual_utility_v2.py`, and the evaluation scripts enable deterministic
 cuBLAS/cuDNN behaviour. Exact bitwise equality across different GPU models is not
 guaranteed by PyTorch; the paper's numbers come from a single seed per stage.

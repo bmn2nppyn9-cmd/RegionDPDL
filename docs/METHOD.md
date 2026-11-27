@@ -195,7 +195,9 @@ candidates hides misses:
 
 * **Candidate level** — AUROC, AUPR-Out and FPR95 over all valid candidates,
   with 5,000 paired parent-image bootstrap resamples for confidence intervals
-  (`mask_dpdl/metrics.py`, `mask_dpdl/instance_eval_v2.py`).
+  (`mask_dpdl/metrics.py`, `scripts/analyze_paired_bootstrap.py`). The bootstrap
+  draws source radiographs, not candidates, and recomputes every method on the
+  same multiplicities, so between-method differences stay paired.
 * **Instance level** — predictions and ground truth are matched one-to-one at
   mask IoU ≥ 0.5. Each *unmatched ground-truth instance* receives the worst
   score (1), so missed defects count against the method, and candidate coverage

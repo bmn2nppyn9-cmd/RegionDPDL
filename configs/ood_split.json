@@ -1,0 +1,78 @@
+{
+  "policy": "All tiles of one source radiograph stay in one split. The parents listed below were viewed during development (unknown-class probe) and are the only development parents; every other open-set parent is final-evaluation only.",
+  "development_parents": [
+    "DJ-RT-20220621-15",
+    "DJ-RT-20220622-31",
+    "DJ-RT-20220623-32",
+    "DJ-RT-20220623-34",
+    "DJ-RT-20220623-44",
+    "DJ-RT-20220711-28",
+    "DJ-RT-20221209-102",
+    "DJ-RT-20221209-3",
+    "DJ-RT-20221227-12",
+    "DJ-RT-20221227-42",
+    "DJ-RT-20221228-38",
+    "DJ-RT-20221228-55",
+    "DJ-RT-20230105-12",
+    "DJ-RT-20230106-57",
+    "DJ-RT-20230109-22",
+    "DJ-RT-20230214-13",
+    "DJ-RT-20230214-33",
+    "DJ-RT-20230214-49",
+    "DJ-RT-20230220-113",
+    "DJ-RT-20230220-125",
+    "DJ-RT-20230220-53",
+    "DJ-RT-20230220-69",
+    "DJ-RT-20230224-85",
+    "DJ-RT-20230321-121",
+    "DJ-RT-20230321-132",
+    "DJ-RT-20230321-5",
+    "DJ-RT-20230321-61",
+    "DJ-RT-20230706-90",
+    "DJ-RT-20230712-125",
+    "DJ-RT-20230717-11",
+    "DJ-RT-20230717-23",
+    "DJ-RT-20230717-9",
+    "DJ-RT-20230721-133",
+    "DJ-RT-20230721-136",
+    "DJ-RT-20230721-52",
+    "DJ-RT-20230910-35",
+    "DJ-RT-20230910-37",
+    "DJ-RT-20230910-38",
+    "DJ-RT-20230910-54",
+    "DJ-RT-20230919-60",
+    "DJ-RT-20230920-33",
+    "DJ-RT-20240105-22",
+    "DJ-RT-20240105-4",
+    "DJ-RT-20240106-23",
+    "DJ-RT-T-20230921-3",
+    "DJ-RT-T-20230927-15",
+    "DJ-RT-T-20230927-21",
+    "RRT-88R"
+  ],
+  "provenance": "Derived from the development probe selection; no seed-based resampling.",
+  "counts": {
+    "ood_dev": {
+      "parents": 48,
+      "tiles": 378,
+      "known_instances": 341,
+      "unknown_instances": 173,
+      "unknown_by_class": {
+        "夹钨": 2,
+        "未熔合": 171
+      }
+    },
+    "ood_final": {
+      "parents": 352,
+      "tiles": 2818,
+      "known_instances": 3839,
+      "unknown_instances": 1369,
+      "unknown_by_class": {
+        "内凹": 19,
+        "夹钨": 37,
+        "未熔合": 1285,
+        "焊瘤": 28
+      }
+    }
+  }
+}

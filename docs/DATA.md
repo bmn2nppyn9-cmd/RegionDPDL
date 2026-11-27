@@ -101,6 +101,11 @@ set (48 parents, 378 tiles, 514 instances: 341 known / 173 unknown) was used for
 every model and threshold decision. The final set (352 parents, 2,818 tiles,
 1,369 unknown instances) was scored once with all rules frozen.
 
+The partition is **historical, not seeded**: it consists of the 48 parents that
+had already been inspected during development. The list therefore ships as
+`configs/ood_split.json`, and `scripts/prepare_ood_holdout.py` reproduces the four
+annotation files from it byte for byte.
+
 Prepare and verify:
 
 ```bash
@@ -108,6 +113,8 @@ python scripts/prepare_open_set.py --audit-only --raw-images ... --raw-labels ..
   --crop-images ... --crop-labels ...
 python scripts/prepare_open_set.py --raw-images ... --raw-labels ... \
   --crop-images ... --crop-labels ... --output data/OpenSet5
+python scripts/prepare_ood_holdout.py --data-root data/OpenSet5 --check
+python scripts/prepare_ood_holdout.py --data-root data/OpenSet5
 ```
 
 ## Candidate cache format

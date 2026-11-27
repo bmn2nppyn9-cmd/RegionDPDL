@@ -26,6 +26,9 @@ checkpoints/
 MaskDINO/
 detectron2/
 
+# Test scratch directories
+/tests/_*
+
 # Editor / OS
 .DS_Store
 Thumbs.db
