@@ -40,14 +40,22 @@ MaskDINO and Detectron2 are upstream projects and are **not** vendored here.
 Clone them next to this package (or somewhere else and set `MASKDINO_ROOT`):
 
 ```bash
+# torch and torchvision must be installed together, matching your CUDA build
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+
 git clone https://github.com/IDEA-Research/MaskDINO.git
 git -C MaskDINO checkout 3831d8514a3728535ace8d4ecc7d28044c42dd14
 git -C MaskDINO apply ../patches/maskdino_local.patch
+pip install -r MaskDINO/requirements.txt
 
 git clone https://github.com/facebookresearch/detectron2.git
 git -C detectron2 checkout 1e3e13bbf607b54f62205c4c33922521822fb298
 pip install -e detectron2
 ```
+
+Detectron2 also needs `pycocotools` for the COCO evaluators used by the detector
+scripts (`pip install pycocotools`). MaskDINO's optional `panopticapi` and
+`cityscapesScripts` dependencies are not needed for instance segmentation.
 
 The patch in `patches/maskdino_local.patch` contains exactly two changes:
 
@@ -66,15 +74,23 @@ sh make.sh
 
 ## 3. Detector checkpoint
 
-Fine-tune from the official COCO MaskDINO R50 weights:
+Fine-tune from the official COCO MaskDINO R50 weights. The checkpoint used for the
+paper's detector is the instance-segmentation MaskDINO R50 release:
 
 ```bash
+mkdir -p checkpoints
+wget -c -O checkpoints/maskdino_r50_50ep_300q_hid1024_3sd1_instance.pth \
+  "https://github.com/IDEA-Research/detrex-storage/releases/download/maskdino-v0.1.0/maskdino_r50_50ep_300q_hid1024_3sd1_instance_maskenhanced_mask46.1ap_box51.5ap.pth"
+
 python scripts/train_open_set.py \
   --config-file MaskDINO/configs/coco/instance-segmentation/maskdino_R50_bs16_50ep_3s.yaml \
   --data-root data/OpenSet5 --output output/OpenSet5_R50 \
-  --weights /path/to/maskdino_r50_50ep_instance.pth \
+  --weights checkpoints/maskdino_r50_50ep_300q_hid1024_3sd1_instance.pth \
   --num-gpus 1 --batch-size 1 --lr 1e-4 --max-iter 10000 --eval-period 5000
 ```
+
+A continued run to 20,000 iterations produces the checkpoint behind the final
+evaluation cache; the development cache uses the 10,000-iteration checkpoint.
 
 `scripts/train_open_set.py --check-data` only registers the COCO splits and
 verifies that every image path exists; run it first after preparing the data.

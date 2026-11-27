@@ -59,13 +59,22 @@ def main(argv=None) -> dict:
     output_root = args.output_root or data_root
     manifest_path = args.manifest or (output_root / "ood_holdout_manifest.json")
 
+    if not args.split_file.is_file():
+        raise SystemExit(f"Missing split file {args.split_file}")
+    known_path = data_root / "ood_test" / "instances.json"
+    unknown_path = data_root / "ood_test" / "unknown_instances.json"
+    for path in (known_path, unknown_path):
+        if not path.is_file():
+            raise SystemExit(
+                f"Missing {path}; run scripts/prepare_open_set.py first or pass --data-root"
+            )
     configuration = load(args.split_file)
     development = {str(parent) for parent in configuration["development_parents"]}
     if not development:
         raise SystemExit("The split file contains no development parents")
 
-    known = load(data_root / "ood_test" / "instances.json")
-    unknown = load(data_root / "ood_test" / "unknown_instances.json")
+    known = load(known_path)
+    unknown = load(unknown_path)
     unknown_names = {category["id"]: category["name"] for category in unknown["categories"]}
     available = {image["parent_id"] for image in known["images"]}
     if not available:

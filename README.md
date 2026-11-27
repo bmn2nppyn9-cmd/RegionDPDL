@@ -87,7 +87,7 @@ python scripts/prepare_ood_holdout.py --data-root data/OpenSet5
 
 # 2. frozen-detector candidate cache (all 300 queries per tile)
 python scripts/cache_region_features.py --config output/OpenSet5_R50/config.yaml \
-  --weights output/OpenSet5_R50/model_final.pth --data-root data/OpenSet5 \
+  --weights output/OpenSet5_R50/model_0009999.pth --data-root data/OpenSet5 \
   --splits train train_crop --output output/cache_train
 
 # 3. region model: encoder + prototypes + stochastic bridge
